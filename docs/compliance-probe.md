@@ -39,12 +39,35 @@
 grep -nE '^static[^(]*;' src/*.c    # must print nothing
 ```
 
-## 4. Handed forward
+## 4. The stance (D55, ruled 2026-12-10)
 
-A commercial MISRA C:2004 / GJB 5369 checker (or an LDRA/Polyspace class tool) is the
-only path to a real compliance gate. That purchase/licensing decision is **not** made
-here — it belongs to the P2-opening adjudication (D52), where the compliance tier is
-priced against the delivery line.
+Two things were ruled together, and neither substitutes for the other.
 
-The light probe above is enough to say: the code is strict-C89 clean, the load contract
-is test-proven, and a compliance claim would need a tool we do not have.
+**No conformance claim.** The project does not claim MISRA C:2004 or GJB 5369 conformance
+and will not imply it. NOTICE says so; the whitepaper's target-standard paragraph stays as a
+positioning statement with its `UNCERTAIN` marker intact (the C89 basis of GJB 5369 came from
+a secondary explanation, never the standard text).
+
+**A machine-checked subset.** The constraints that are structurally checkable are pinned as
+gate legs in `scripts/gate-gjb-subset.sh`: no allocator in the core, no function-pointer
+dispatch table, the VM step does not recurse, every core translation unit is strict-C89
+clean, no `//` comments, and the fixed-width assertions are present. All six were observed
+red before they were trusted; one of them (the recursion rule) was found to be checking
+nothing until a real self-call was planted.
+
+The subset is worth having **independently of compliance**: it is the difference between
+"the code happens to satisfy these constraints today" and "the code cannot silently stop
+satisfying them".
+
+## 5. Still handed forward
+
+A commercial MISRA C:2004 / GJB 5369 checker remains the only path to a real compliance
+determination. That purchase is the maintainer's decision, and it should not be made before
+the standard's C89 basis is confirmed against the actual text — otherwise the money buys
+conformance to a standard that may have been mis-identified.
+
+## 6. What the probe actually establishes
+
+The light probe is enough to say: the code is strict-C89 clean, the load contract is
+test-proven, and a compliance claim would need a tool this project does not have. It is not
+enough to say anything about conformance, and it does not try to.
