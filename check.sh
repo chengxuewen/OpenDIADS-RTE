@@ -92,6 +92,20 @@ if [ -f include/opendiads_bc.h ]; then
   fi
 fi
 
+say "== leg 5b: linux platform shim (D24)"
+if [ -f ports/linux/plat.c ] && [ -f ports/linux/test_plat.c ]; then
+  if "$cc_bin" -std=c89 -pedantic -Wall -Wextra -Werror -Iinclude \
+       ports/linux/plat.c ports/linux/test_plat.c -o "$build/test_plat" \
+     && "$build/test_plat" > "$build/plat.log" 2>&1; then
+    leg_ok "linux shim (see $build/plat.log)"
+  else
+    say "      $(tail -3 "$build/plat.log" 2>/dev/null)"
+    leg_red "linux shim"
+  fi
+else
+  say "skip leg 5b (linux shim not landed yet)"
+fi
+
 say "== leg 5: D35 ring (monotonic seq, overwrite counting, tear discard)"
 if [ -f src/ring.c ] && [ -f tests/test_ring.c ]; then
   if "$cc_bin" -std=c89 -pedantic -Wall -Wextra -Werror -Iinclude \
