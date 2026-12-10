@@ -92,6 +92,38 @@ if [ -f include/opendiads_bc.h ]; then
   fi
 fi
 
+# D38's extern "C" promise: the header must actually compile as C++. A C++ compiler is
+# not part of the default toolchain; the pixi cxx-spike environment (or any host CXX)
+# supplies one. Absent compiler = a LOUD skip with the command that fixes it, never a
+# silent green -- an unverified promise that looks verified is the failure mode to avoid.
+say "== leg 4: the header compiles as C++ (D38 extern C promise)"
+cxx=""
+if [ -n "${CXX:-}" ] && command -v "$CXX" > /dev/null 2>&1; then
+  cxx="$CXX"
+else
+  for candidate in x86_64-conda-linux-gnu-g++ g++ c++ clang++; do
+    if command -v "$candidate" > /dev/null 2>&1; then
+      cxx="$candidate"
+      break
+    fi
+  done
+fi
+if [ -z "$cxx" ]; then
+  say "skip leg 4: no C++ compiler found"
+  say "      fix: pixi run -e cxx-spike bash check.sh"
+else
+  printf '#include "opendiads_bc.h"\nint main(void) { return 0; }\n' > "$build/cxx_probe.cpp"
+  for std in c++98 c++17; do
+    if "$cxx" -std="$std" -Wall -Wextra -Werror -pedantic -Iinclude \
+         -c "$build/cxx_probe.cpp" -o "$build/cxx_probe.o" > "$build/cxx.log" 2>&1; then
+      leg_ok "header as $std ($cxx)"
+    else
+      say "      $(tail -3 "$build/cxx.log")"
+      leg_red "header as $std ($cxx)"
+    fi
+  done
+fi
+
 say ""
 say "check.sh: ok=$ok fail=$fail"
 [ "$fail" -eq 0 ]
