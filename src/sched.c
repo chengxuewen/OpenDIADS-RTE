@@ -7,6 +7,7 @@
 #include <stddef.h>
 
 #include "opendiads_bc.h"
+#include "opendiads_ring.h"
 
 void odi_sched_pass_begin(odi_vm_ctx *ctx)
 {
@@ -53,4 +54,28 @@ odi_u8 odi_sched_run_pass(odi_vm_ctx *ctx, const odi_u32 *now_us, odi_u32 budget
         }
         (void)odi_vm_step(ctx);
     }
+}
+
+/* A pass that also records its boundaries in the D35 ring.
+ *
+ * Pass begin/end are recorded, plus any fault the pass produced. `ring` may be NULL: a run
+ * without observability costs nothing extra, which is the shape a debug-instrumented build
+ * needs when the host asks for it and a production scan needs when it does not.
+ */
+odi_u8 odi_sched_run_pass_traced(odi_vm_ctx *ctx, odi_u32 *now_us, odi_u32 budget_us,
+                                 odi_ring *ring, odi_u32 pass_index)
+{
+    odi_u8 rc;
+
+    if (ring != NULL) {
+        odi_ring_write(ring, ODI_RING_PASS_BEGIN, pass_index, (odi_u32)ctx->pc);
+    }
+    rc = odi_sched_run_pass(ctx, (const odi_u32 *)now_us, budget_us);
+    if (ring != NULL) {
+        if (rc != ODI_BC_OK) {
+            odi_ring_write(ring, ODI_RING_FAULT, (odi_u32)ctx->pc, (odi_u32)rc);
+        }
+        odi_ring_write(ring, ODI_RING_PASS_END, pass_index, (odi_u32)ctx->pc);
+    }
+    return rc;
 }

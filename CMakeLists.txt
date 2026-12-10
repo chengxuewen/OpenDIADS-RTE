@@ -20,6 +20,7 @@ add_library(opendiads_rte STATIC
   src/vm.c
   src/sched.c
   src/hal.c
+  src/ring.c
 )
 
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
@@ -71,6 +72,12 @@ if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/tests/golden/g001_if_while.hex)
       ${CMAKE_CURRENT_SOURCE_DIR}/tests/golden/g001_if_while.in
       ${CMAKE_CURRENT_SOURCE_DIR}/tests/golden/g001_if_while.expected
       --breakpoint 4)
+endif()
+
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_ring.c)
+  add_executable(test_ring tests/test_ring.c)
+  target_link_libraries(test_ring opendiads_rte)
+  add_test(NAME ring_d35 COMMAND test_ring)
 endif()
 
 add_executable(test_load_rules tests/test_load_rules.c)

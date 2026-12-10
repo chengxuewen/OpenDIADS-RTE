@@ -92,6 +92,19 @@ if [ -f include/opendiads_bc.h ]; then
   fi
 fi
 
+say "== leg 5: D35 ring (monotonic seq, overwrite counting, tear discard)"
+if [ -f src/ring.c ] && [ -f tests/test_ring.c ]; then
+  if "$cc_bin" -std=c89 -pedantic -Wall -Wextra -Werror -Iinclude \
+       src/ring.c tests/test_ring.c -o "$build/test_ring" && "$build/test_ring" > "$build/ring.log" 2>&1; then
+    leg_ok "ring (see $build/ring.log)"
+  else
+    say "      $(tail -3 "$build/ring.log" 2>/dev/null)"
+    leg_red "ring"
+  fi
+else
+  say "skip leg 5 (ring not landed yet)"
+fi
+
 # D38's extern "C" promise: the header must actually compile as C++. A C++ compiler is
 # not part of the default toolchain; the pixi cxx-spike environment (or any host CXX)
 # supplies one. Absent compiler = a LOUD skip with the command that fixes it, never a
