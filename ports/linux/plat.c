@@ -15,7 +15,7 @@
 
 #include <time.h>
 
-#include "opendiads_bc.h"
+#include "opendiads_plat.h"
 
 /* --- init ------------------------------------------------------------------ */
 

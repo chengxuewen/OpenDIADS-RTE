@@ -11,12 +11,9 @@
 
 #include "opendiads_bc.h"
 
-/* The shim's declarations live in the shim, not in the public header: the core does not
- * depend on a platform, so these prototypes are the shim's contract with its host. */
-int plat_init(void);
-odi_u32 plat_now_us(void);
-odi_signal *plat_signal_array(void);
-odi_u32 plat_signal_count(void);
+/* The prototypes come from the shared shim contract (Task 7). Before that header existed these
+ * four lines lived here, which meant a second shim could drift from this one unnoticed. */
+#include "opendiads_plat.h"
 
 static int failures;
 

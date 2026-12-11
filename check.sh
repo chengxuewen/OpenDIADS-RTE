@@ -106,6 +106,52 @@ else
   say "skip leg 5b (linux shim not landed yet)"
 fi
 
+say "== leg 5c: the host over the shim (Task 7; D24)"
+if [ -f ports/linux/host.c ] && [ -f ports/linux/host_main.c ] && [ -f include/opendiads_plat.h ]; then
+  if "$cc_bin" -std=c89 -pedantic -Wall -Wextra -Werror -Iinclude \
+       src/vm.c src/sched.c src/hal.c src/ring.c ports/linux/plat.c \
+       ports/linux/host.c ports/linux/host_main.c -o "$build/host" \
+     > "$build/host.log" 2>&1; then
+    # The assertion is behavioural: run a golden and compare the signals line.
+    if [ -f tests/golden/g001_if_while.hex ]; then
+      # The shim declares a full 256-slot array (the contract's 8-bit index ceiling), so the
+      # assertion is on the LEADING slots the golden actually writes, not on one line.
+      if "$build/host" tests/golden/g001_if_while.hex > "$build/host.out" 2>&1 \
+         && grep -q '^signals: \[0, 0, 0, 0, 0, 0, 0, 0,' "$build/host.out"; then
+        # g003 is the multi-pass proof: 5 after one pass, 10 after two (its own .expected).
+        if "$build/host" tests/golden/g003_multi_pass.hex 2 > "$build/host2.out" 2>&1 \
+           && grep -q '^signals: \[10,' "$build/host2.out"; then
+          leg_ok "host over the shim runs g001 and accumulates g003 over two passes"
+        else
+          say "      $(tail -2 "$build/host2.out" 2>/dev/null)"
+          leg_red "host over the shim (g003 did not accumulate over two passes)"
+        fi
+      else
+        say "      $(tail -2 "$build/host.out" 2>/dev/null)"
+        leg_red "host over the shim (wrong signals from g001)"
+      fi
+      # The corrupt image must be refused with the core's own rule-6 code, which proves the
+      # host really goes through odi_vm_load rather than executing bytes blindly.
+      if "$build/host" tests/golden/gneg_checksum.hex > "$build/hostneg.out" 2>&1; then
+        leg_red "host over the shim (a corrupt image was accepted)"
+      elif grep -q '0x86' "$build/hostneg.out"; then
+        leg_ok "host over the shim refuses a corrupt image for rule 6"
+      else
+        say "      $(tail -1 "$build/hostneg.out")"
+        leg_red "host over the shim (wrong refusal for a corrupt image)"
+      fi
+    else
+      say "skip leg 5c behaviour (g001 golden missing)"
+      leg_ok "host over the shim compiles"
+    fi
+  else
+    say "      $(tail -3 "$build/host.log")"
+    leg_red "host over the shim (compile)"
+  fi
+else
+  say "skip leg 5c (host or shim contract not landed yet)"
+fi
+
 say "== leg 5: D35 ring (monotonic seq, overwrite counting, tear discard)"
 if [ -f src/ring.c ] && [ -f tests/test_ring.c ]; then
   if "$cc_bin" -std=c89 -pedantic -Wall -Wextra -Werror -Iinclude \
