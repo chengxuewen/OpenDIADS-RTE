@@ -1,0 +1,34 @@
+# steel_run.resc -- boot a firmware and print the result window (Task 10).
+#
+# Used by ports/arm-cm/none/gnu/run_steel.sh, which supplies the ELF path and checks the values.
+# Plain Renode monitor commands, no test framework: the robot runner needs robotframework,
+# psutil, telnetlib3 and pyyaml, and none of them are needed to read eight words of RAM.
+#
+# The platform description is the locally patched copy, so this works with no network (D73).
+
+
+using sysbus
+mach create
+machine LoadPlatformDescription @platforms/cpus/stm32f103.repl
+sysbus LoadELF @ELF_PATH@
+start
+
+# The firmware ends in a loop, so there is no event to wait for; two seconds is far more than
+# the few milliseconds the image needs.
+sleep 2
+pause
+
+# The result window written by ports/arm-cm/none/gnu/main.c: signals 0..7, then the status code.
+echo "RESULT"
+sysbus ReadWord 0x20004F00
+sysbus ReadWord 0x20004F04
+sysbus ReadWord 0x20004F08
+sysbus ReadWord 0x20004F0C
+sysbus ReadWord 0x20004F10
+sysbus ReadWord 0x20004F14
+sysbus ReadWord 0x20004F18
+sysbus ReadWord 0x20004F1C
+sysbus ReadWord 0x20004F20
+echo "DONE"
+
+quit
