@@ -13,11 +13,11 @@ in the main repository -- start there:
 
 ## Quick start
 
-Nothing runnable exists yet at first push -- the P0 vertical slice lands batch by
-batch (see the plan of record above). When P0 completes:
+P0 is complete and the repository builds and runs on a host and, under Renode, on a
+Cortex-M3. From the repository root:
 
 ```bash
-mkdir build && cd build && cmake .. && ctest     # four goldens + negative set
+bash check.sh                                       # strict C89, goldens, host over the shim, ring, the D127 clock under Renode
 ```
 
 ## License
