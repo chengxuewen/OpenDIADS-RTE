@@ -32,8 +32,8 @@ above: the operating system decides their architecture and compiler.
 
 | File | Purpose |
 |---|---|
-| `plat.c` | The four shim functions (D24). The clock is SysTick, accumulated to 32-bit microseconds |
-| `start.c` | Vector table and reset entry. Names no image, so it is not tied to one test |
+| `plat.c` | The four shim functions (D24). The clock is a SysTick interrupt every millisecond (D127): the handler counts milliseconds and `plat_now_us` adds the counter's fraction, so the clock does not depend on how often it is read. Resolution 1 us; latency, one interrupt |
+| `start.c` | The reset entry and the sixteen-entry Cortex-M3 vector table (D127): SysTick is entry 15; every other exception lands in a loop a debugger can see |
 | `main.c` | The entry point: how many passes, then write the result window. The only file that names the built image |
 | `stm32f103.ld` | Memory layout: flash at 0x0 (the platform file maps it there, not at 0x08000000), SRAM at 0x20000000 |
 | `hex2c.sh` | Turns a `.hex` into a C array |
@@ -71,3 +71,4 @@ the point of this target: one `.hex`, two machines, the same numbers.
   about how fast the real chip runs.
 - The reset entry does not copy a `.data` initialiser: this image has none. A future image
   that gains one needs that loop added here.
+| `clock_main.c`, `run_clock.sh` | The D127 clock proof: a firmware waits 1500 SysTick ticks without reading the clock, then reports the elapsed time; the script runs it under Renode and checks 1500 ms. The sub-repo gate runs it as leg 6 |

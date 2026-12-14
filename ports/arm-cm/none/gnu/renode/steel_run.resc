@@ -19,16 +19,18 @@ sleep 2
 pause
 
 # The result window written by ports/arm-cm/none/gnu/main.c: signals 0..7, then the status code.
+# ReadDoubleWord is Renode's name for a 32-bit word; its ReadWord reads 16 bits on this platform and
+# would truncate any signal above 65535 (found while proving the D127 clock).
 echo "RESULT"
-sysbus ReadWord 0x20004F00
-sysbus ReadWord 0x20004F04
-sysbus ReadWord 0x20004F08
-sysbus ReadWord 0x20004F0C
-sysbus ReadWord 0x20004F10
-sysbus ReadWord 0x20004F14
-sysbus ReadWord 0x20004F18
-sysbus ReadWord 0x20004F1C
-sysbus ReadWord 0x20004F20
+sysbus ReadDoubleWord 0x20004F00
+sysbus ReadDoubleWord 0x20004F04
+sysbus ReadDoubleWord 0x20004F08
+sysbus ReadDoubleWord 0x20004F0C
+sysbus ReadDoubleWord 0x20004F10
+sysbus ReadDoubleWord 0x20004F14
+sysbus ReadDoubleWord 0x20004F18
+sysbus ReadDoubleWord 0x20004F1C
+sysbus ReadDoubleWord 0x20004F20
 echo "DONE"
 
 quit

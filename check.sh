@@ -169,6 +169,18 @@ fi
 # not part of the default toolchain; the pixi cxx-spike environment (or any host CXX)
 # supplies one. Absent compiler = a LOUD skip with the command that fixes it, never a
 # silent green -- an unverified promise that looks verified is the failure mode to avoid.
+say "== leg 6: the bare-metal clock does not depend on read frequency (D127)"
+if [ -x "ports/arm-cm/none/gnu/run_clock.sh" ]; then
+  out="$(bash ports/arm-cm/none/gnu/run_clock.sh 2>&1 | tail -1)"
+  case "$out" in
+    ok*)   leg_ok "clock (D127): $out" ;;
+    skip*) say "skip leg 6: $out" ;;
+    *)     leg_red "clock (D127): $out" ;;
+  esac
+else
+  say "skip leg 6 (run_clock.sh not landed yet)"
+fi
+
 say "== leg 4: the header compiles as C++ (D38 extern C promise)"
 cxx=""
 if [ -n "${CXX:-}" ] && command -v "$CXX" > /dev/null 2>&1; then
