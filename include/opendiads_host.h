@@ -4,6 +4,22 @@
  * this is what a HOST supplies. A bare-metal `main` includes this; a Linux `main` includes this;
  * the shims never do.
  *
+ * WHAT A HOST MUST DO (D125). The duties the rulings give the host, in one place, so a new port
+ * does not have to collect them from six ledger entries:
+ *   1. load        hand the image to `odi_vm_load` with a zeroed signal array and a zeroed
+ *                  register block (D87, D99 item 4)
+ *   2. every tick  copy the signal array into the input snapshot before the tick runs, and
+ *                  keep ONE snapshot per tick (D93 item 3, D117)
+ *   3. every tick  pace the ticks: keep a scheduled start, advance it by one tick length per
+ *                  tick, and count a late tick (D109)
+ *   4. every tick  apply the force marks before the tick: a marked signal holds its forced
+ *                  value (D118 item 2)
+ *   5. never       write `ctx` between a load and the end of a pass (D93 addendum 1)
+ *   6. on a stop   hold every output at zero; the hold time is the port's (D86, D119 item 6)
+ *   7. on a stop   never restart the runtime; reload only on an explicit request (D120)
+ * The core never does any of these. A host that skips one gets no error: a skipped snapshot
+ * copy, for example, shows up only as a program that reads a changing input twice.
+ *
  * C89 baseline: no stdint.h, no //-comments, declarations before statements.
  */
 #ifndef OPENDIADS_HOST_H
