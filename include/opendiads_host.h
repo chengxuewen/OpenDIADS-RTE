@@ -14,8 +14,14 @@
  *                  tick, and count a late tick (D109)
  *   4. every tick  apply the force marks before the tick: a marked signal holds its forced
  *                  value (D118 item 2)
- *   5. never       write `ctx` between a load and the end of a pass (D93 addendum 1)
- *   6. on a stop   hold every output at zero; the hold time is the port's (D86, D119 item 6)
+ *   5. never       write a task's EXECUTION STATE between a load and the end of its pass:
+ *                  pc, flags, reg, halted, err and the code and signal pointers are the
+ *                  task's. The host's own CONTROL FACE is not under this rule: pause and
+ *                  the breakpoint table are written by the host, by design, while a pass is
+ *                  unfinished (D36, D95 item 4, D118 item 2)
+ *   6. on a stop   hold every output WITHOUT a force mark at zero; a forced signal keeps its
+ *                  forced value through the stop and the reload; the hold time is the port's
+ *                  (D86, D119 item 6, D130)
  *   7. on a stop   never restart the runtime; reload only on an explicit request (D120)
  * The core never does any of these. A host that skips one gets no error: a skipped snapshot
  * copy, for example, shows up only as a program that reads a changing input twice.
