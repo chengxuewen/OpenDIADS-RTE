@@ -23,6 +23,8 @@
  *                  forced value through the stop and the reload; the hold time is the port's
  *                  (D86, D119 item 6, D130)
  *   7. on a stop   never restart the runtime; reload only on an explicit request (D120)
+ *   8. at power-up load the boot image (the last image loaded successfully) and start it; the
+ *                  storage is the port's and is owed with the first real hardware port (D138)
  * The core never does any of these. A host that skips one gets no error: a skipped snapshot
  * copy, for example, shows up only as a program that reads a changing input twice.
  *
